@@ -726,7 +726,7 @@
         player.yaw=maze[2][1]!=="#"?Math.PI:Math.PI/2;player.pitch=0;
         player.battery=100;player.stamina=100;player.light=true;staminaRecoveryDelay=0;
         Object.assign(enemy,worldAt(SIZE-2,1));enemy.yaw=0;
-        monsterTarget={x:enemy.x,z:enemy.z};monsterAlerted=false;noiseCooldown=0;
+        monsterTarget={x:player.x,z:player.z};noiseCooldown=0;
         path=[];pathTimer=0;footstepTimer=0;dayLabel.textContent=`${player.day}/6`;
         battery.textContent="100%";meter.style.width="100%";
         staminaLabel.textContent="100%";staminaMeter.style.width="100%";
