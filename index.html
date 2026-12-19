@@ -9,9 +9,9 @@
     * { box-sizing: border-box; }
     :root { color-scheme: dark; font-family: "Trebuchet MS", system-ui, sans-serif; }
     body { margin: 0; overflow: hidden; background: #050606; color: #eee8dd; }
-    #scene { position: fixed; inset: 0; }
+    #scene { position: fixed; z-index: 0; inset: 0; }
     #scene canvas { display: block; width: 100%; height: 100%; }
-    #hud { position: fixed; inset: 0; pointer-events: none; text-shadow: 0 2px 8px #000; }
+    #hud { position: fixed; z-index: 1; inset: 0; pointer-events: none; text-shadow: 0 2px 8px #000; }
     .topline { position: absolute; top: 22px; left: 26px; right: 26px; display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
     .brand { color: #e6ddd0; font-size: 13px; font-weight: 900; letter-spacing: .24em; }
     .brand span { display: block; color: #b52d27; font-size: 10px; margin-top: 5px; letter-spacing: .3em; }
@@ -37,6 +37,7 @@
     button { border: 1px solid #a93c32; padding: 14px 24px; color: #f3eae0; background: #7e211e; font: 900 12px "Trebuchet MS", system-ui, sans-serif; letter-spacing: .2em; text-transform: uppercase; cursor: pointer; transition: background .2s, transform .2s; }
     button:hover { background: #a12c27; transform: translateY(-2px); }
     .controls-copy { margin-top: 20px; color: #8c867e; font: 10px/1.8 ui-monospace, monospace; }
+    .mobile-controls-copy, .mobile-help { display: none; }
     .founder { margin-top: 16px; color: #746d66; font-size: 9px; letter-spacing: .16em; }
     #intro {
       align-items: center;
@@ -110,20 +111,21 @@
       text-align: right;
     }
     @keyframes signal-pulse { 50% { opacity: .35; box-shadow: 0 0 3px #c23a30; } }
-    #mobile-controls { display: none; position: fixed; z-index: 2; inset: auto 0 20px; pointer-events: none; }
-    .pad { display: grid; grid-template-columns: repeat(3, 54px); grid-template-rows: repeat(2, 50px); gap: 5px; margin-left: 18px; pointer-events: auto; }
-    .pad button, #flash-toggle, #sprint-toggle { border-color: #675b51; background: rgba(10,10,10,.55); padding: 0; font-size: 18px; letter-spacing: 0; touch-action: none; }
+    #mobile-controls { display: none; position: fixed; z-index: 10; inset: auto 0 20px; pointer-events: none; }
+    .pad { display: grid; grid-template-columns: repeat(3, 64px); grid-template-rows: repeat(2, 58px); gap: 7px; margin-left: 18px; pointer-events: auto; }
+    .pad button, #flash-toggle, #sprint-toggle { border-color: #675b51; border-radius: 12px; background: rgba(10,10,10,.68); padding: 0; font-size: 20px; letter-spacing: 0; touch-action: none; user-select: none; }
     .pad button:nth-child(1) { grid-column: 2; }
     .pad button:nth-child(2) { grid-column: 1; grid-row: 2; }
     .pad button:nth-child(3) { grid-column: 2; grid-row: 2; }
     .pad button:nth-child(4) { grid-column: 3; grid-row: 2; }
-    #flash-toggle, #sprint-toggle { position: absolute; bottom: 18px; width: 58px; height: 58px; border-radius: 50%; pointer-events: auto; }
+    #flash-toggle, #sprint-toggle { position: absolute; bottom: 18px; width: 66px; height: 66px; border-radius: 50%; pointer-events: auto; }
     #flash-toggle { right: 20px; }
-    #sprint-toggle { right: 88px; }
+    #sprint-toggle { right: 98px; }
+    #sprint-toggle.active { border-color: #c7a65a; background: rgba(125,94,34,.78); box-shadow: 0 0 18px rgba(219,184,94,.35); }
     #end-title { color: #b8342d; } .hidden { display: none !important; }
     @media (pointer: coarse), (max-width: 700px) {
       #mobile-controls { display: block; }
-      .bottom { bottom: 150px; font-size: 8px; }
+      .bottom { display: none; }
       .topline { top: 16px; left: 16px; right: 16px; }
       .meter { top: 66px; right: 16px; }
       .meter-stamina { top: 76px; }
@@ -133,7 +135,14 @@
       #intro h1 { font-size: clamp(58px, 17vw, 92px); }
       #intro .description { max-width: 360px; font-size: 13px; }
       #intro .controls-copy { font-size: 9px; }
+      #intro .desktop-controls-copy { display: none; }
+      #intro .mobile-controls-copy { display: block; max-width: 330px; }
       .menu-meta { right: 16px; bottom: 10px; font-size: 8px; }
+      .pad { grid-template-columns: repeat(3, 68px); grid-template-rows: repeat(2, 62px); gap: 7px; margin-left: 14px; }
+      #flash-toggle, #sprint-toggle { width: 70px; height: 70px; bottom: 12px; }
+      #flash-toggle { right: 14px; }
+      #sprint-toggle { right: 94px; }
+      .pad button { font-size: 23px; }
     }
   </style>
 </head>
@@ -162,7 +171,7 @@
       <button data-move="back" aria-label="Geri">▼</button>
       <button data-move="right" aria-label="Sağa">▶</button>
     </div>
-    <button id="sprint-toggle" aria-label="Koşmak için basılı tut">⇧</button>
+    <button id="sprint-toggle" aria-label="Koşuyu aç veya kapat" aria-pressed="false">⇧</button>
     <button id="flash-toggle" aria-label="Feneri aç veya kapat">◉</button>
   </div>
   <section id="intro" class="overlay">
@@ -173,7 +182,8 @@
       <p class="description">Sarı odalar bitmiyor. Ses çıkarırsan seni bulur. Altı gün dayan ve her gün çıkışı bul — ama o seni önce bulmasın.</p>
       <p class="warning">Yoğun karanlık, takip edilme ve ani korku anları içerir. Oyun ses için tasarlanmıştır.</p>
       <button id="start" type="button"><span>OYNA</span><span aria-hidden="true">→</span></button>
-      <div class="controls-copy">WASD / OKLAR: HAREKET · SHIFT: KOŞ · F: FENER<br>FAREYİ TUT: BAKIŞ · ESC: İMLECİ SERBEST BIRAK</div>
+      <div class="controls-copy desktop-controls-copy">WASD / OKLAR: HAREKET · SHIFT: KOŞ · F: FENER<br>FAREYİ TUT: BAKIŞ · ESC: İMLECİ SERBEST BIRAK</div>
+      <div class="controls-copy mobile-controls-copy">SOL KUMANDA: HAREKET · SAĞ EKRANI SÜRÜKLE: BAKIŞ<br>⇧: KOŞUYU AÇ/KAPAT · ◉: FENER</div>
       <div class="founder">KURUCU · atomic914</div>
     </div>
     <div class="menu-meta">KAT 0 — SARI KORİDOR<br>SİNYAL YOK · ÇIKIŞ ARANIYOR</div>
@@ -189,6 +199,7 @@
   <script>
     (() => {
       const SIZE = 25, CELL = 2, HALF = (SIZE - 1) * CELL / 2;
+      const mobileControls=matchMedia("(pointer: coarse)").matches;
       const host = document.getElementById("scene");
       const canvas = document.createElement("canvas");
       host.appendChild(canvas);
@@ -698,7 +709,7 @@
         staminaRecoveryDelay=0;
         Object.assign(enemy,worldAt(SIZE-2,1));enemy.yaw=0;
         monsterTarget={x:enemy.x,z:enemy.z};monsterAlerted=false;heardUntil=0;noiseCooldown=0;
-        path=[];pathTimer=0;footstepTimer=0;keys.clear();battery.textContent="100%";meter.style.width="100%";
+        path=[];pathTimer=0;footstepTimer=0;keys.clear();sprintButton.classList.remove("active");sprintButton.setAttribute("aria-pressed","false");battery.textContent="100%";meter.style.width="100%";
         staminaLabel.textContent="100%";staminaMeter.style.width="100%";
         timer.textContent="00:00";hint.textContent="BİR ÇIKIŞ BUL";threat.style.opacity="0";
         ending.classList.add("hidden");intro.classList.add("hidden");
@@ -744,10 +755,10 @@
         keys.add(event.code);if(event.code==="KeyF"&&!event.repeat)toggleFlash();
       });
       window.addEventListener("keyup",event=>keys.delete(event.code));
-      window.addEventListener("blur",()=>keys.clear());
+      window.addEventListener("blur",()=>{keys.clear();sprintButton.classList.remove("active");sprintButton.setAttribute("aria-pressed","false");});
       document.addEventListener("mousemove",event=>{
         if(document.pointerLockElement===canvas&&player.active){
-          player.yaw-=event.movementX*.0022;
+          player.yaw+=event.movementX*.0022;
           player.pitch=Math.max(-1.35,Math.min(1.35,player.pitch-event.movementY*.002));
         }
       });
@@ -760,29 +771,40 @@
       });
       canvas.addEventListener("pointermove",event=>{
         if(!dragLook||dragLook.id!==event.pointerId||document.pointerLockElement===canvas)return;
-        player.yaw-=(event.clientX-dragLook.x)*.003;
+        player.yaw+=(event.clientX-dragLook.x)*.003;
         player.pitch=Math.max(-1.35,Math.min(1.35,player.pitch-(event.clientY-dragLook.y)*.003));
         dragLook={...dragLook,x:event.clientX,y:event.clientY};
       });
       for(const type of ["pointerup","pointercancel","lostpointercapture"]) canvas.addEventListener(type,()=>{dragLook=null;});
-      canvas.addEventListener("touchstart",event=>{touchLook={x:event.touches[0].clientX,y:event.touches[0].clientY};},{passive:true});
+      canvas.style.touchAction="none";
+      canvas.addEventListener("touchstart",event=>{
+        const touch=[...event.changedTouches].find(item=>item.clientX>innerWidth*.38);
+        if(touch)touchLook={id:touch.identifier,x:touch.clientX,y:touch.clientY};
+      },{passive:true});
       canvas.addEventListener("touchmove",event=>{
         if(touchLook){
-          const touch=event.touches[0];
-          player.yaw-=(touch.clientX-touchLook.x)*.006;
-          player.pitch=Math.max(-1.35,Math.min(1.35,player.pitch-(touch.clientY-touchLook.y)*.006));
-          touchLook={x:touch.clientX,y:touch.clientY};
+          const touch=[...event.changedTouches].find(item=>item.identifier===touchLook.id);
+          if(!touch)return;
+          player.yaw+=(touch.clientX-touchLook.x)*.0045;
+          player.pitch=Math.max(-1.35,Math.min(1.35,player.pitch-(touch.clientY-touchLook.y)*.0045));
+          touchLook={...touchLook,x:touch.clientX,y:touch.clientY};
         }
       },{passive:true});
-      canvas.addEventListener("touchend",()=>{touchLook=null;},{passive:true});
+      for(const type of ["touchend","touchcancel"])canvas.addEventListener(type,event=>{
+        if(touchLook&&[...event.changedTouches].some(item=>item.identifier===touchLook.id))touchLook=null;
+      },{passive:true});
       document.querySelectorAll("[data-move]").forEach(button=>{
         const key=button.dataset.move;
         button.addEventListener("pointerdown",event=>{event.preventDefault();keys.add(key);button.setPointerCapture(event.pointerId);});
         for(const type of ["pointerup","pointercancel","lostpointercapture"])button.addEventListener(type,()=>keys.delete(key));
       });
       const sprintButton=document.getElementById("sprint-toggle");
-      sprintButton.addEventListener("pointerdown",event=>{event.preventDefault();keys.add("ShiftLeft");sprintButton.setPointerCapture(event.pointerId);});
-      for(const type of ["pointerup","pointercancel","lostpointercapture"])sprintButton.addEventListener(type,()=>keys.delete("ShiftLeft"));
+      sprintButton.addEventListener("click",()=>{
+        const sprinting=keys.has("ShiftLeft");
+        if(sprinting)keys.delete("ShiftLeft");else keys.add("ShiftLeft");
+        sprintButton.classList.toggle("active",!sprinting);
+        sprintButton.setAttribute("aria-pressed",String(!sprinting));
+      });
 
       function update(dt) {
         if(!player.active||player.ended)return;
@@ -803,11 +825,11 @@
           if(footstepTimer<=0) {playFootstep(sprinting);footstepTimer=sprinting?0.29:0.52;}
         } else footstepTimer=0;
         if(sprinting) {
-          player.stamina=Math.max(0,player.stamina-dt*27);
+          player.stamina=Math.max(0,player.stamina-dt*(mobileControls?20:27));
           staminaRecoveryDelay=.85;
         } else {
           staminaRecoveryDelay=Math.max(0,staminaRecoveryDelay-dt);
-          if(staminaRecoveryDelay===0) player.stamina=Math.min(100,player.stamina+dt*18);
+          if(staminaRecoveryDelay===0) player.stamina=Math.min(100,player.stamina+dt*(mobileControls?24:18));
         }
         staminaLabel.textContent=`${Math.ceil(player.stamina)}%`;
         staminaMeter.style.width=`${player.stamina}%`;
@@ -837,7 +859,7 @@
             const target=path.length>1?path[1]:monsterTarget;
             const dx=target.x-enemy.x,dz=target.z-enemy.z,d=Math.hypot(dx,dz);
             if(d>.08) {
-              const chaseSpeed=3.45+Math.min(.8,player.elapsed/180);
+              const chaseSpeed=(mobileControls?2.75:3.45)+Math.min(.8,player.elapsed/180);
               const step=Math.min(d,chaseSpeed*dt);
               enemy.x+=dx/d*step;enemy.z+=dz/d*step;enemy.yaw=Math.atan2(dx,-dz);
             }
