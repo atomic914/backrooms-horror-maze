@@ -531,7 +531,7 @@
       const staminaLabel=document.getElementById("stamina"), staminaMeter=document.getElementById("stamina-meter");
       const dayLabel=document.getElementById("day-label");
       let path=[], pathTimer=0, last=performance.now(), audioContext=null, staminaRecoveryDelay=0;
-      let monsterTarget=null, monsterAlerted=false, heardUntil=0, noiseCooldown=0;
+      let monsterTarget=null, monsterAlerted=false, noiseCooldown=0;
       let noiseBuffer=null, breathGain=null, breathFilter=null, breathPanner=null, monsterVoicePanner=null;
       let breathTimer=null, musicTimer=null, monsterVoiceTimer=null, musicBus=null, footstepTimer=0;
 
@@ -708,7 +708,7 @@
         player.day=1;player.dayNoticeUntil=0;dayLabel.textContent="1/6";
         staminaRecoveryDelay=0;
         Object.assign(enemy,worldAt(SIZE-2,1));enemy.yaw=0;
-        monsterTarget={x:enemy.x,z:enemy.z};monsterAlerted=false;heardUntil=0;noiseCooldown=0;
+        monsterTarget={x:enemy.x,z:enemy.z};monsterAlerted=false;noiseCooldown=0;
         path=[];pathTimer=0;footstepTimer=0;keys.clear();sprintButton.classList.remove("active");sprintButton.setAttribute("aria-pressed","false");battery.textContent="100%";meter.style.width="100%";
         staminaLabel.textContent="100%";staminaMeter.style.width="100%";
         timer.textContent="00:00";hint.textContent="BİR ÇIKIŞ BUL";threat.style.opacity="0";
@@ -726,7 +726,7 @@
         player.yaw=maze[2][1]!=="#"?Math.PI:Math.PI/2;player.pitch=0;
         player.battery=100;player.stamina=100;player.light=true;staminaRecoveryDelay=0;
         Object.assign(enemy,worldAt(SIZE-2,1));enemy.yaw=0;
-        monsterTarget={x:enemy.x,z:enemy.z};monsterAlerted=false;heardUntil=0;noiseCooldown=0;
+        monsterTarget={x:enemy.x,z:enemy.z};monsterAlerted=false;noiseCooldown=0;
         path=[];pathTimer=0;footstepTimer=0;dayLabel.textContent=`${player.day}/6`;
         battery.textContent="100%";meter.style.width="100%";
         staminaLabel.textContent="100%";staminaMeter.style.width="100%";
@@ -847,14 +847,13 @@
           const soundPath=findPath(enemy,player);
           const soundDistance=Math.max(0,soundPath.length-1)*CELL;
           if(soundDistance<=(sprinting?72:32)) {
-            monsterAlerted=true;heardUntil=player.elapsed+(sprinting?28:18);
-            monsterTarget={x:player.x,z:player.z};
+            monsterAlerted=true;
           }
         }
-        if(monsterAlerted&&player.elapsed>heardUntil) monsterAlerted=false;
         pathTimer-=dt;
-        if(monsterAlerted&&monsterTarget) {
-          if(pathTimer<=0||path.length===0) {path=findPath(enemy,monsterTarget);pathTimer=.5;}
+        if(monsterAlerted) {
+          monsterTarget={x:player.x,z:player.z};
+          if(pathTimer<=0||path.length===0) {path=findPath(enemy,monsterTarget);pathTimer=.22;}
           if(path.length) {
             const target=path.length>1?path[1]:monsterTarget;
             const dx=target.x-enemy.x,dz=target.z-enemy.z,d=Math.hypot(dx,dz);

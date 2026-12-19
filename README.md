@@ -13,7 +13,7 @@ GitHub Pages sürümünü aç: https://atomic914.github.io/backrooms-horror-maze
 - **Mobil:** sol yön tuşlarıyla yürü; ekranın sağ tarafını sürükleyerek etrafa bak
 - **ESC:** fare imlecini serbest bırak
 
-Oyunda karanlık, takip edilme ve ani korku anları bulunur. Ses deneyimin parçasıdır; başlamadan önce ses seviyesini ayarla.
+Canavar ayak sesini bir kez duyarsa çıkış bulana veya yakalayana kadar oyuncuyu bırakmadan takip eder. Oyunda karanlık ve ani korku anları bulunur. Ses deneyimin parçasıdır; başlamadan önce ses seviyesini ayarla.
 
 ## Yerel çalıştırma
 
